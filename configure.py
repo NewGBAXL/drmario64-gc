@@ -296,10 +296,22 @@ cflags_trk = [
 
 cflags_game = [
     *cflags_base,
-    "-use_lmw_stmw off",
+    "-use_lmw_stmw on",
     "-sdata 0",
     "-sdata2 0",
     "-inline off"
+]
+
+# nu/nusys.c relies on small static-inline GX vertex-emit helpers actually
+# folding away (matches target: zero bl calls to them) -- cflags_game's
+# "-inline off" would keep them as real calls, so this file gets its own
+# flag set identical to cflags_game except for that one override.
+cflags_nusys = [
+    *cflags_base,
+    "-use_lmw_stmw on",
+    "-sdata 0",
+    "-sdata2 0",
+    "-inline auto"
 ]
 
 config.linker_version = "GC/1.2.5"
@@ -369,18 +381,39 @@ config.libs = [
             Object(NonMatching, "Runtime/New.cp", extra_cflags=["-Cpp_exceptions on"]),
             Object(NonMatching, "Runtime/NewMore.cp", extra_cflags=["-Cpp_exceptions on", "-RTTI on"]),
             Object(NonMatching, "Runtime/NMWException.cpp", extra_cflags=["-Cpp_exceptions on"]),
+            Object(NonMatching, "Runtime/fragment.c"),
+            Object(NonMatching, "Runtime/setjmp.c"),
             Object(NonMatching, "Runtime/runtime.c"),
             Object(Matching, "Runtime/__init_cpp_exceptions.cpp"),
             Object(NonMatching, "Runtime/Gecko_ExceptionPPC.cpp", extra_cflags=["-Cpp_exceptions on", "-RTTI on"]),
             Object(NonMatching, "Runtime/GCN_mem_alloc.c"),
+            Object(NonMatching, "Runtime/init_tables.c"),
         ],
     },
     {
         "lib": "MSL_C.PPCEABI.bare.H",
-        "mw_version": "GC/1.3",
+        "mw_version": "GC/1.2.5n",
         "cflags": cflags_msl,
         "objects": [
+            Object(NonMatching, "MSL_C.PPCEABI.bare.H/abort_exit.c"),
+            Object(NonMatching, "MSL_C.PPCEABI.bare.H/ansi_fp.c"),
+            Object(NonMatching, "MSL_C.PPCEABI.bare.H/arith.c"),
+            Object(NonMatching, "MSL_C.PPCEABI.bare.H/buffer_io.c"),
+            Object(NonMatching, "MSL_C.PPCEABI.bare.H/critical_regions.c"),
+            Object(NonMatching, "MSL_C.PPCEABI.bare.H/ctype.c"),
+            Object(NonMatching, "MSL_C.PPCEABI.bare.H/direct_io.c"),
+            Object(NonMatching, "MSL_C.PPCEABI.bare.H/mbstring.c"),
+            Object(NonMatching, "MSL_C.PPCEABI.bare.H/mem.c"),
+            Object(NonMatching, "MSL_C.PPCEABI.bare.H/mem_funcs.c"),
+            Object(NonMatching, "MSL_C.PPCEABI.bare.H/misc_io.c"),
             Object(NonMatching, "MSL_C.PPCEABI.bare.H/printf.c"),
+            Object(NonMatching, "MSL_C.PPCEABI.bare.H/rand.c"),
+            Object(NonMatching, "MSL_C.PPCEABI.bare.H/string.c"),
+            Object(NonMatching, "MSL_C.PPCEABI.bare.H/uart_console_io.c"),
+            Object(NonMatching, "MSL_C.PPCEABI.bare.H/wchar_io.c"),
+            Object(NonMatching, "MSL_C.PPCEABI.bare.H/math_f.c"),
+            Object(NonMatching, "MSL_C.PPCEABI.bare.H/math_init.c"),
+            Object(NonMatching, "MSL_C.PPCEABI.bare.H/e_pow.c"),
         ],
     },
     DolphinLib(
@@ -393,7 +426,7 @@ config.libs = [
     DolphinLib(
         "ai",
         [
-            Object(NonMatching, "dolphin/ai.c") # :(
+            Object(Matching, "dolphin/ai.c") # :(
         ]
     ),
     DolphinLib(
@@ -414,7 +447,7 @@ config.libs = [
     DolphinLib(
         "card",
         [
-            Object(NonMatching, "dolphin/card/CARDBios.c"), # :(
+            Object(Matching, "dolphin/card/CARDBios.c"), # :(
             Object(Matching, "dolphin/card/CARDUnlock.c"),
             Object(Matching, "dolphin/card/CARDRdwr.c"),
             Object(Matching, "dolphin/card/CARDBlock.c"),
@@ -428,7 +461,7 @@ config.libs = [
             Object(Matching, "dolphin/card/CARDWrite.c"),
             Object(Matching, "dolphin/card/CARDDelete.c"),
             Object(Matching, "dolphin/card/CARDStat.c"),
-            Object(NonMatching, "dolphin/card/CARDNet.c"), # :(
+            Object(Matching, "dolphin/card/CARDNet.c"), # :(
         ],
     ),
     DolphinLib(
@@ -454,7 +487,7 @@ config.libs = [
     DolphinLib(
         "db",
         [
-            Object(NonMatching, "dolphin/db.c"),
+            Object(Matching, "dolphin/db.c"),
         ],
     ),
     DolphinLib(
@@ -486,7 +519,7 @@ config.libs = [
             Object(Matching, "dolphin/GBA/GBARead.c"),
             Object(Matching, "dolphin/GBA/GBAWrite.c"),
             Object(Matching, "dolphin/GBA/GBAXfer.c"),
-            Object(NonMatching, "dolphin/GBA/GBAKey.c"),
+            Object(Matching, "dolphin/GBA/GBAKey.c"),
         ],
     ),
     {
@@ -507,9 +540,11 @@ config.libs = [
         "os",
         [
             Object(NonMatching, "dolphin/os/__start.c"), # :(
+            Object(NonMatching, "dolphin/PPCArch.c"),
             Object(NonMatching, "dolphin/os/OS.c"),
             Object(NonMatching, "dolphin/os/OSAlarm.c"),
             Object(Matching, "dolphin/os/OSArena.c"),
+            Object(NonMatching, "dolphin/os/OSAlloc.c"),
             Object(Matching, "dolphin/os/OSAudioSystem.c"),
             Object(Matching, "dolphin/os/OSCache.c"), #watch out for this
             Object(NonMatching, "dolphin/os/OSContext.c"),
@@ -518,13 +553,14 @@ config.libs = [
             Object(NonMatching, "dolphin/os/OSFont.c"),
             Object(Matching, "dolphin/os/OSInterrupt.c"),
             Object(NonMatching, "dolphin/os/OSLink.c"),
-            Object(NonMatching, "dolphin/os/OSMessage.c"),
+            Object(Matching, "dolphin/os/OSMessage.c"),
             Object(Matching, "dolphin/os/OSMemory.c"),
             Object(Matching, "dolphin/os/OSMutex.c"),
             Object(NonMatching, "dolphin/os/OSReboot.c"),
             Object(Matching, "dolphin/os/OSReset.c"),
             Object(Matching, "dolphin/os/OSResetSW.c"),
             Object(NonMatching, "dolphin/os/OSRtc.c"),
+            Object(NonMatching, "dolphin/os/OSSemaphore.c"),
             Object(NonMatching, "dolphin/os/OSSync.c"),
             Object(NonMatching, "dolphin/os/OSThread.c"),
             Object(NonMatching, "dolphin/os/OSTime.c"),
@@ -566,8 +602,8 @@ config.libs = [
     DolphinLib(
         "si",
         [
-            Object(NonMatching, "dolphin/si/SIBios.c"), #was matching before :(
-            Object(NonMatching, "dolphin/si/SISamplingRate.c"), #was matching before :(
+            Object(Matching, "dolphin/si/SIBios.c"), #was matching before :(
+            Object(Matching, "dolphin/si/SISamplingRate.c"), #was matching before :(
         ],
     ),
     DolphinLib(
@@ -594,7 +630,7 @@ config.libs = [
         "demo",
         [
             Object(NonMatching, "dolphin/demo/DEMOInit.c"),
-            Object(NonMatching, "dolphin/demo/DEMOPuts.c"), # :(
+            Object(Matching, "dolphin/demo/DEMOPuts.c"), # :(
             Object(NonMatching, "dolphin/demo/DEMOPad.c"),
             Object(NonMatching, "dolphin/demo/DEMOStats.c"),
         ],
@@ -643,8 +679,6 @@ config.libs = [
             Object(NonMatching, "game/main.c"),
             Object(NonMatching, "game/ticktimer.c"),
             Object(Matching, "game/n642Dolphin.c"),
-            Object(NonMatching, "game/texture.c"),
-            Object(NonMatching, "nu/nusys.c"),
             Object(NonMatching, "game/memory.c"),
             Object(NonMatching, "game/sys.c"),
             Object(NonMatching, "game/sys2.c"),
@@ -657,12 +691,22 @@ config.libs = [
         ]
     },
     {
+        "lib": "NuSys",
+        "mw_version": config.linker_version,
+        "cflags": cflags_nusys,
+        "host": False,
+        "objects": [
+            Object(NonMatching, "nu/nusys.c"),
+        ]
+    },
+    {
         "lib": "libultra/gu",
         "mw_version": config.linker_version,
         "cflags": cflags_game,
         "host": False,
         "objects": [
             Object(NonMatching, "libultra/gu/coss.c"),
+            Object(NonMatching, "libultra/gu/lookat.c"),
             Object(Matching, "libultra/gu/mtxcatl.c"),
             Object(NonMatching, "libultra/gu/mtxcatf.c"),
             Object(NonMatching, "libultra/gu/mtxutil.c"),

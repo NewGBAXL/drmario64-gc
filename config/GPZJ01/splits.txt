@@ -24,14 +24,18 @@ game/ticktimer.c:
 game/n642Dolphin.c:
 	.text       start:0x8000A5D8 end:0x8000A618
 
-game/texture.c:
-	.text       start:0x8000BA40 end:0x8000C0B8
-
 nu/nusys.c:
-	.text       start:0x8000C478 end:0x80010F24
+	.text       start:0x8000BA40 end:0x80010F24
+	.rodata     start:0x8006A8B0 end:0x8006A920
+	.data       start:0x800BDDC0 end:0x800BDE30
+	.bss        start:0x800F30C0 end:0x800F3FD4
 
 libultra/gu/coss.c:
 	.text       start:0x80010F24 end:0x80010F48
+
+libultra/gu/lookat.c:
+	.text       start:0x80010F48 end:0x80011304
+	.rodata     start:0x8006A920 end:0x8006A950
 
 libultra/gu/mtxcatl.c:
 	.text       start:0x80011304 end:0x8001136C
@@ -314,8 +318,15 @@ Runtime/global_destructor_chain.c:
 	.dtors      start:0x8006A868 end:0x8006A86C
 	.sbss       start:0x8022D890 end:0x8022D898
 
+Runtime/fragment.c:
+	.text       start:0x800377B8 end:0x80037828
+	.bss        start:0x80229480 end:0x80229490
+
+Runtime/setjmp.c:
+	.text       start:0x80037828 end:0x8003791C
+
 Runtime/runtime.c:
-	.text       start:0x80037978 end:0x80038014
+	.text       start:0x8003791C end:0x80038014
 
 Runtime/__init_cpp_exceptions.cpp:
 	.text       start:0x80038014 end:0x80038090
@@ -323,27 +334,112 @@ Runtime/__init_cpp_exceptions.cpp:
 	.dtors      start:0x8006A860 end:0x8006A868
 	.sdata      start:0x8022D560 end:0x8022D564
 
-Runtime/__mem.c:
-	.init       start:0x80003100 end:0x80003244
+MSL_C.PPCEABI.bare.H/abort_exit.c:
+	.text       start:0x80038090 end:0x8003819C
+	.bss        start:0x80229490 end:0x80229690
+	.sbss       start:0x8022D898 end:0x8022D8A8
 
-TRK_MINNOW_DOLPHIN/mem_TRK.c:
-	.init       start:0x80003244 end:0x80003298
-	.text       start:0x80038D10 end:0x80038DCC
+MSL_C.PPCEABI.bare.H/ansi_fp.c:
+	.text       start:0x8003819C end:0x80038550
+
+MSL_C.PPCEABI.bare.H/arith.c:
+	.text       start:0x80038550 end:0x80038560
+
+MSL_C.PPCEABI.bare.H/buffer_io.c:
+	.text       start:0x80038560 end:0x80038660
+
+MSL_C.PPCEABI.bare.H/critical_regions.c:
+	.text       start:0x80038660 end:0x80038664
+
+MSL_C.PPCEABI.bare.H/ctype.c:
+	.text       start:0x80038664 end:0x8003868C
+
+MSL_C.PPCEABI.bare.H/direct_io.c:
+	.text       start:0x8003868C end:0x80038968
+
+MSL_C.PPCEABI.bare.H/mbstring.c:
+	.text       start:0x80038968 end:0x800389A4
+
+MSL_C.PPCEABI.bare.H/mem.c:
+	.text       start:0x800389A4 end:0x80038AF0
+
+MSL_C.PPCEABI.bare.H/mem_funcs.c:
+	.text       start:0x80038AF0 end:0x80038DCC
+
+MSL_C.PPCEABI.bare.H/misc_io.c:
+	.text       start:0x80038DCC end:0x80038DD0
 
 MSL_C.PPCEABI.bare.H/printf.c:
 	.text       start:0x80038DD0 end:0x8003A8A0
+
+MSL_C.PPCEABI.bare.H/rand.c:
+	.text       start:0x8003A8A0 end:0x8003A8C4
+
+MSL_C.PPCEABI.bare.H/string.c:
+	.text       start:0x8003A8C4 end:0x8003AB70
+
+MSL_C.PPCEABI.bare.H/uart_console_io.c:
+	.text       start:0x8003AB70 end:0x8003ACF0
+	.sbss       start:0x8022D8A8 end:0x8022D8B0
+
+MSL_C.PPCEABI.bare.H/wchar_io.c:
+	.text       start:0x8003ACF0 end:0x8003AD70
+
+MSL_C.PPCEABI.bare.H/math_f.c:
+	.text       start:0x8003AD70 end:0x8003BA44
+
+MSL_C.PPCEABI.bare.H/math_init.c:
+	.text       start:0x8003BA44 end:0x8003BA74
+	.ctors      start:0x8006A844 end:0x8006A848
+
+MSL_C.PPCEABI.bare.H/e_pow.c:
+	.text       start:0x8003BA74 end:0x8003C1B4
 
 TRK_MINNOW_DOLPHIN/mainloop.c:
 	.text       start:0x8003C1B4 end:0x8003C31C
 
 TRK_MINNOW_DOLPHIN/nubevent.c:
-	.text       start:0x8003C31C end:0x8003C45C
+	.text       start:0x8003C31C end:0x8003C578
 
 TRK_MINNOW_DOLPHIN/nubinit.c:
-	.text       start:0x8003C45C end:0x8003C670
+	.text       start:0x8003C578 end:0x8003C698
+
+TRK_MINNOW_DOLPHIN/msg.c:
+	.text       start:0x8003C698 end:0x8003C73C
+
+TRK_MINNOW_DOLPHIN/msgbuf.c:
+	.text       start:0x8003C73C end:0x8003CF7C
+
+TRK_MINNOW_DOLPHIN/serpoll.c:
+	.text       start:0x8003CF7C end:0x8003D144
+
+TRK_MINNOW_DOLPHIN/usr_put.c:
+	.text       start:0x8003D144 end:0x8003D148
+
+TRK_MINNOW_DOLPHIN/dispatch.c:
+	.text       start:0x8003D148 end:0x8003D1E0
+
+TRK_MINNOW_DOLPHIN/msghndlr.c:
+	.text       start:0x8003D1E0 end:0x8003E484
+
+TRK_MINNOW_DOLPHIN/support.c:
+	.text       start:0x8003E484 end:0x8003E900
+
+TRK_MINNOW_DOLPHIN/mutex_TRK.c:
+	.text       start:0x8003E900 end:0x8003E918
+
+TRK_MINNOW_DOLPHIN/notify.c:
+	.text       start:0x8003E918 end:0x8003E9F0
 
 TRK_MINNOW_DOLPHIN/flush_cache.c:
 	.text       start:0x8003E9F0 end:0x8003EA28
+
+Runtime/__mem.c:
+	.init       start:0x80003100 end:0x80003244
+
+TRK_MINNOW_DOLPHIN/mem_TRK.c:
+	.init       start:0x80003244 end:0x80003298
+	.text       start:0x8003EA28 end:0x8003EAEC
 
 TRK_MINNOW_DOLPHIN/targimpl.c:
 	.text       start:0x8003EAEC end:0x800400C8
@@ -358,11 +454,14 @@ TRK_MINNOW_DOLPHIN/dolphin_trk.c:
 	.data       start:0x800C2870 end:0x800C28B0
 	.bss        start:0x8022B610 end:0x8022B618
 
+TRK_MINNOW_DOLPHIN/mpc_7xx_603e.c:
+	.text       start:0x80040308 end:0x80040680
+
 TRK_MINNOW_DOLPHIN/main_TRK.c:
 	.text       start:0x80040680 end:0x800406C8
 
 TRK_MINNOW_DOLPHIN/dolphin_trk_glue.c:
-	.text       start:0x800406C8 end:0x80040788
+	.text       start:0x800406C8 end:0x80040A54
 
 dolphin/GBA/GBA.c:
 	.text       start:0x80040A54 end:0x80040CB4
@@ -390,16 +489,25 @@ dolphin/GBA/GBAKey.c:
 	.text       start:0x8004230C end:0x80042574
 	.data       start:0x800C2910 end:0x800C2CB8
 
+dolphin/PPCArch.c:
+	.text       start:0x80042574 end:0x80042658
+
 dolphin/os/OS.c:
 	.text       start:0x80042658 end:0x80042FA0
-	.data       start:0x800C2CB8 end:0x800C3258
+	.data       start:0x800C2CB8 end:0x800C2EC0
 	.bss        start:0x8022BB20 end:0x8022BB70
-	.sdata      start:0x8022D580 end:0x8022D590
+	.sdata      start:0x8022D580 end:0x8022D588
 	.sbss       start:0x8022D8C0 end:0x8022D8F0
 
 dolphin/os/OSAlarm.c:
-	.text       start:0x80042FA0 end:0x80043CD4
-	.sbss       start:0x8022D8F0 end:0x8022D908
+	.text       start:0x80042FA0 end:0x80043650
+	.sbss       start:0x8022D8F0 end:0x8022D8F8
+
+dolphin/os/OSAlloc.c:
+	.text       start:0x80043650 end:0x80043CD4
+	.data       start:0x800C2EC0 end:0x800C3258
+	.sdata      start:0x8022D588 end:0x8022D590
+	.sbss       start:0x8022D8F8 end:0x8022D908
 
 dolphin/os/OSArena.c:
 	.text       start:0x80043CD4 end:0x80043CF4
@@ -463,6 +571,22 @@ dolphin/os/OSRtc.c:
 	.text       start:0x800480DC end:0x80048C2C
 	.bss        start:0x8022BBE0 end:0x8022BC38
 
+dolphin/os/OSSemaphore.c:
+	.text       start:0x80048C2C end:0x80048D54
+
+dolphin/os/OSSync.c:
+	.text       start:0x80048D54 end:0x80048DD8
+
+dolphin/os/OSThread.c:
+	.text       start:0x80048DD8 end:0x8004A0D8
+	.bss        start:0x8022BC38 end:0x8022C630
+	.sdata      start:0x8022D5A8 end:0x8022D5B0
+	.sbss       start:0x8022D970 end:0x8022D980
+
+dolphin/os/OSTime.c:
+	.text       start:0x8004A0D8 end:0x8004A4FC
+	.data       start:0x800C45A0 end:0x800C4600
+
 dolphin/os/__start.c:
 	.init       start:0x800051EC end:0x80005440
 
@@ -472,7 +596,10 @@ dolphin/os/__ppc_eabi_init.c:
 
 dolphin/exi/EXIBios.c:
 	.text       start:0x8004A590 end:0x8004BEFC
+	.data       start:0x800C4600 end:0x800C4710
 	.bss        start:0x8022C630 end:0x8022C6F0
+	.sdata      start:0x8022D5B0 end:0x8022D5B8
+	.sbss       start:0x8022D980 end:0x8022D988
 
 dolphin/exi/EXIUart.c:
 	.text       start:0x8004BEFC end:0x8004C190
@@ -745,3 +872,6 @@ OdemuExi2/DebuggerDriver.c:
 
 dolphin/amcstubs/AmcExi2Stubs.c:
 	.text       start:0x8006A7F4 end:0x8006A824
+
+Runtime/init_tables.c:
+	.init       start:0x80005494 end:0x80005494

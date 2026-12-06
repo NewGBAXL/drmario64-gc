@@ -125,7 +125,7 @@ void fn_80006D04(s32 arg0) {
         break;
     case 0x29:
         fn_80019960();
-        fn_80015830(0); //ResetSystem
+        gc_resetHotreset(0);
 		break;
     }
 }

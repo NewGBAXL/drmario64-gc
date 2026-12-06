@@ -1,6 +1,15 @@
 //START FILE 1
 
 #include <types.h>
+/* this unit calls OSSetAlarm with a 5-word argument list that the SDK prototype doesn't describe */
+#define OSSetAlarm OSSetAlarm_proto
+#include <dolphin.h>
+#include <dolphin/demo.h>
+#include <stdio.h>
+#include <stdlib.h>
+#undef OSSetAlarm
+void OSSetAlarm();
+#include "game/gcstate.h"
 
 // threads!
 
@@ -27,7 +36,7 @@ s32 fn_800158C4(void) {
             return 0x24;
         }
         else {
-            if (OSIsThreadTerminated(&threadFirstFlag) == 0) {
+            if (OSIsThreadTerminated((OSThread*)&threadFirstFlag) == 0) {
                 return 0x24;
             }
             return lbl_801D9A18;
@@ -37,7 +46,7 @@ s32 fn_800158C4(void) {
         return 0x24;
     }
     else {
-        if (OSIsThreadTerminated(&lbl_801D96F0) == 0) {
+        if (OSIsThreadTerminated((OSThread*)&lbl_801D96F0) == 0) {
             return 0x24;
         }
         return lbl_801D9A18;
@@ -52,16 +61,16 @@ void fn_80015970(void) {
 }
 
 s32 fn_800159B0(s32 arg0, s32 arg1) {
-    if ((threadFirstFlag == 0) || (OSIsThreadTerminated(&lbl_801D73C8) != 0)) {
+    if ((threadFirstFlag == 0) || (OSIsThreadTerminated((OSThread*)&lbl_801D73C8) != 0)) {
         lbl_801D53C0 = 0;
         threadResult = 0x24;
         threadGameNo = arg0;
         threadBuffer = arg1;
-        if (OSCreateThread(&lbl_801D73C8, fn_80015970, 0, &lbl_801D73C8, 0x2000, 0x12, 1) == 0) {
+        if (OSCreateThread((OSThread*)&lbl_801D73C8, (void* (*)(void*))fn_80015970, 0, (void*)&lbl_801D73C8, 0x2000, 0x12, 1) == 0) {
             return 0x23;
         }
         else {
-            OSResumeThread(&lbl_801D73C8);
+            OSResumeThread((OSThread*)&lbl_801D73C8);
             threadFirstFlag = 1;
             return 0x21;
         }
@@ -79,16 +88,16 @@ void fn_80015A8C(void) {
 }
 
 s32 fn_80015ACC(s32 arg0, s32 arg1) {
-    if ((threadFirstFlag == 0) || (OSIsThreadTerminated(&lbl_801D73C4) != 0)) {
+    if ((threadFirstFlag == 0) || (OSIsThreadTerminated((OSThread*)&lbl_801D73C4) != 0)) {
         lbl_801D53C0 = 0;
         threadResult = 0x24;
         threadGameNo = arg0;
         threadBuffer = arg1;
-        if (OSCreateThread(&lbl_801D73C8, fn_80015A8C, 0, &lbl_801D73C4, 0x2000, 0x12, 1) == 0) {
+        if (OSCreateThread((OSThread*)&lbl_801D73C8, (void* (*)(void*))fn_80015A8C, 0, (void*)&lbl_801D73C4, 0x2000, 0x12, 1) == 0) {
             return 0x23;
         }
         else {
-            OSResumeThread(&lbl_801D73C4);
+            OSResumeThread((OSThread*)&lbl_801D73C4);
             threadFirstFlag = 1;
             return 0x21;
         }
@@ -126,15 +135,15 @@ void fn_80015BA8(void) {
 }
 
 s32 fn_80015C80(s32 arg0) {
-    if ((threadFirstFlag == 0) || (OSIsThreadTerminated(&lbl_801D73C4) != 0)) {
+    if ((threadFirstFlag == 0) || (OSIsThreadTerminated((OSThread*)&lbl_801D73C4) != 0)) {
         lbl_801D53C0 = 0;
         threadResult = 0x24;
         threadGameNo = arg0;
-        if (OSCreateThread(&lbl_801D73C4, fn_80015BA8, 0, &lbl_801D73C4, 0x2000, 0x12, 1) == 0) {
+        if (OSCreateThread((OSThread*)&lbl_801D73C4, (void* (*)(void*))fn_80015BA8, 0, (void*)&lbl_801D73C4, 0x2000, 0x12, 1) == 0) {
             return 0x23;
         }
         else {
-            OSResumeThread(&lbl_801D73C4);
+            OSResumeThread((OSThread*)&lbl_801D73C4);
             threadFirstFlag = 1;
             return 0x21;
         }
@@ -151,14 +160,14 @@ void fn_80015D4C(void) {
 }
 
 s32 fn_80015D78(void) {
-    if ((threadFirstFlag == 0) || (OSIsThreadTerminated(&lbl_801D73C8) != 0)) {
+    if ((threadFirstFlag == 0) || (OSIsThreadTerminated((OSThread*)&lbl_801D73C8) != 0)) {
         lbl_801D53C0 = 0;
         threadResult = 0x24;
-        if (OSCreateThread(&lbl_801D73C8, fn_80015D4C, 0, &lbl_801D73C8, 0x2000, 0x12, 1) == 0) {
+        if (OSCreateThread((OSThread*)&lbl_801D73C8, (void* (*)(void*))fn_80015D4C, 0, (void*)&lbl_801D73C8, 0x2000, 0x12, 1) == 0) {
             return 0x23;
         }
         else {
-            OSResumeThread(&lbl_801D73C8);
+            OSResumeThread((OSThread*)&lbl_801D73C8);
             threadFirstFlag = 1;
             return 0x21;
         }
@@ -171,75 +180,68 @@ s32 fn_80015D78(void) {
 
 //START FILE 2 - lbl_801EB0B0 bss
 
-extern s32 lbl_801EB088;
-extern s32 lbl_801EB0B0;
-
-extern s32 threadFirstFlag;
-extern u32 lbl_801D9A0C;
-extern u32 lbl_801D9A10;
-extern u32 lbl_801D9A14;
-//extern u32 lbl_801D9A18;
-extern u32 lbl_801D9A20;
-extern u32 lbl_801D9A24;
+/* alarm handler: resume the pad/card worker threads */
+extern OSThread* lbl_801EB0B0;
+extern OSThread* lbl_801D9A0C;
 
 void fn_80015E30(void) {
     OSResumeThread(lbl_801EB0B0);
-    if (lbl_801D9A0C != 0) {
-        OSResumeThread();
+    if (lbl_801D9A0C != NULL) {
+        OSResumeThread(lbl_801D9A0C);
     }
-    return;
 }
 
 void fn_80015E74(void) {
-    OSSetAlarm(&lbl_801EB088, 0x140000, 0, 0x13C680, fn_80015E30);
-    lbl_801EB0B0 = OSGetCurrentThread();
-    if (lbl_801D9A0C != 0) {
-        OSSuspendThread();
+    GcState* gc = GCS;
+    OSSetAlarm(&gc->dvdAlarm, 0x140000, 0, 0x13C680, fn_80015E30);
+    gc->alarmThread = OSGetCurrentThread();
+    if (gc->dvdWaitThread != 0) {
+        OSSuspendThread(gc->dvdWaitThread);
     }
-    OSSuspendThread(lbl_801EB0B0);
-    return;
+    OSSuspendThread(gc->alarmThread);
 }
 
 //BACK TO FILE 1?
 
 void fn_80015EEC(void) {
+    GcState* gc = GCS;
     s32 local_10[3];
 
-    lbl_801D9A14 = fn_80012584(lbl_801D9A10, lbl_801D9A14, lbl_801D9A20, lbl_801D9A24, local_10, 0);
-    lbl_801D9A18 = local_10[0];
-    return;
+    gc->dvdBuf = (s32)fn_80012584((char*)gc->dvdPath, (void*)gc->dvdBuf, gc->dvdOffset, gc->dvdLength, (u32*)local_10, 0);
+    gc->dvdState = local_10[0];
 }
 
 void fn_80015F44(void) {
+    GcState* gc = GCS;
     s32 local_c[2];
 
-    lbl_801D9A14 = fn_80012584(lbl_801D9A10, lbl_801D9A14, lbl_801D9A20, lbl_801D9A24, local_c, 1);
-    lbl_801D9A18 = local_c[0];
-    return;
+    gc->dvdBuf = (s32)fn_80012584((char*)gc->dvdPath, (void*)gc->dvdBuf, gc->dvdOffset, gc->dvdLength, (u32*)local_c, 1);
+    gc->dvdState = local_c[0];
 }
 
 //todo fix types
 u32 fn_80015F9C(u32 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4) {
-    if ((lbl_801D9A1C == 0) || (OSIsThreadTerminated(&lbl_801D96F0) != 0)) {
-        lbl_801D53C0 = 1;
-        lbl_801D9A18 = 0x24;
-        lbl_801D9A0C = arg4;
-        lbl_801D9A10 = arg0;
-        lbl_801D9A14 = arg1;
-        lbl_801D9A20 = arg2;
-        lbl_801D9A24 = arg3;
-        if (threadFirstFlag == 0) {
-            if (OSCreateThread(&lbl_801D96F0, fn_80015EEC, 0, &lbl_801D96F0, 0x2000, 0x12, 1) == 0) {
+    GcState* gc = GCS;
+    if (gc->dvdStarted == 0 || OSIsThreadTerminated(&gc->dvdThread) != 0) {
+        gc->isDvdJob = 1;
+        gc->dvdState = 0x24;
+        gc->dvdWaitThread = (OSThread*)arg4;
+        gc->dvdPath = arg0;
+        gc->dvdBuf = arg1;
+        gc->dvdOffset = arg2;
+        gc->dvdLength = arg3;
+        if (gc->dvdFirst == 0) {
+            if (OSCreateThread(&gc->dvdThread, (void* (*)(void*))fn_80015EEC, 0, &gc->dvdThread, 0x2000, 0x12, 1) == 0) {
                 return 0x23;
             }
         }
         else {
-            if (OSCreateThread(&lbl_801D96F0, fn_80015F44, 0, &lbl_801D96F0, 0x2000, 0x12, 1) == 0) {
+            if (OSCreateThread(&gc->dvdThread, (void* (*)(void*))fn_80015F44, 0, &gc->dvdThread, 0x2000, 0x12, 1) == 0) {
                 return 0x23;
             }
         }
-        OSResumeThread(&lbl_801D96F0);
-        lbl_801D9A1C = 1;
+        OSResumeThread(&gc->dvdThread);
+        gc->dvdStarted = 1;
         return 0x21;
     }
     else {
@@ -257,6 +259,8 @@ void fn_800160CC(u32 arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4) {
 }
 
 //START FILE 4 - lbl_801D9A14 bss
+
+extern s32 lbl_801D9A14;
 
 s32 fn_800160FC(void) {
     return lbl_801D9A14;
@@ -293,7 +297,121 @@ void fn_8001612C(s32 arg0) {
 
 //START FILE 6 - lbl_800BE198 bss
 
-//fn_800161D0 (error print)
+extern f32 lbl_8006B204;
+extern f32 lbl_8006B208;
+extern f32 lbl_8006B20C;
+extern f32 lbl_8006B210;
+
+/* assert handler: print the failure to the console, draw it on screen, and halt.
+   nargs = number of values (0-3) printed after the message */
+void fn_800161D0(s32 nargs, char* file, s32 line, char* msg, s32 a, s32 b, s32 c) {
+    GcState* gc = GCS;
+
+    printf("-- Assert --\n");
+    printf("file = %s\n", file);
+    printf("line = %d\n", line);
+    switch (nargs) {
+    case 1:
+        printf("%s = %d\n", msg, a);
+        break;
+    case 2:
+        printf("%s = %d, %d\n", msg, a, b);
+        break;
+    case 3:
+        printf("%s = %d, %d, %d\n", msg, a, b, c);
+        break;
+    default:
+        printf("%s\n", msg);
+        break;
+    }
+    fn_8000FCBC();
+    GXSetViewport(lbl_8006B204, lbl_8006B204, lbl_8006B208, lbl_8006B20C, lbl_8006B204, lbl_8006B210);
+    GXSetScissor(0, 0, 640, 480);
+    GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_REG, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
+    GXSetCullMode(GX_CULL_NONE);
+    DEMOInitCaption(0, 320, 240);
+    sprintf((char*)gc->errBuf, "File=%s", file);
+    DEMOPrintf(30, 20, 0, (char*)gc->errBuf);
+    sprintf((char*)gc->errBuf, "Line=%d", line);
+    DEMOPrintf(30, 30, 0, (char*)gc->errBuf);
+    switch (nargs) {
+    case 1:
+        sprintf((char*)gc->errBuf, "%s = %d", msg, a);
+        break;
+    case 2:
+        sprintf((char*)gc->errBuf, "%s = %d, %d", msg, a, b);
+        break;
+    case 3:
+        sprintf((char*)gc->errBuf, "%s = %d, %d, %d", msg, a, b, c);
+        break;
+    default:
+        sprintf((char*)gc->errBuf, "%s", msg);
+        break;
+    }
+    DEMOPrintf(30, 40, 0, (char*)gc->errBuf);
+    fn_8000FB50(0);
+    while (1) {
+    }
+}
+
+
+/* SI controller packet check: clear bits 28-29, XOR-fold the bytes into two parity bits and store them there */
+#define SI_PARITY(v, tmp) \
+    (v) &= ~0x30000000; \
+    (tmp) = 0; \
+    (tmp) ^= (u8)(v); \
+    (tmp) ^= (u8)((v) >> 8); \
+    (tmp) ^= (u8)((v) >> 16); \
+    (tmp) ^= (u8)((v) >> 24); \
+    (tmp) ^= (tmp) >> 4 & 0xf; \
+    (tmp) ^= (tmp) >> 2 & 0x3f; \
+    (tmp) ^= 1; \
+    (v) |= ((tmp) << 28) & 0x30000000
+
+void fn_800167E0(u32* p) {
+    u32 x = 0;
+    u32 v = *p;
+    v &= ~0x30000000;
+    x ^= (u8)v;
+    x ^= (u8)(v >> 8);
+    x ^= (u8)(v >> 16);
+    x ^= v >> 24;
+    x ^= (x >> 4) & 0xf;
+    x ^= (x >> 2) & 0x3f;
+    x ^= 1;
+    v |= (x << 28) & 0x30000000;
+    *p = v;
+}
+
+/* read a whole file from the disc into a freshly allocated 32-byte aligned buffer; *out = buffer, returns its size */
+extern s32 DoMalloc(s32 size);
+extern void DoFree(s32 p);
+
+u64 fn_80016D18(char* path, void** out) {
+    DVDFileInfo fi;
+    u32 size = 0;
+
+    *out = NULL;
+    if (!DVDOpen(path, &fi)) {
+        while (1) {
+        }
+    }
+    if (fi.length != 0) {
+        size = (fi.length + 0x1f) & ~0x1f;
+        *out = (void*)DoMalloc(size);
+        if (*out != NULL) {
+            memset(*out, 0xe0, size);
+            if (DVDReadPrio(&fi, *out, size, 0, 2) <= 0) {
+                DoFree((s32)*out);
+                *out = NULL;
+            }
+            else {
+                DVDClose(&fi);
+            }
+        }
+    }
+    return size;
+}
 
 //fn_80016474
 
@@ -301,33 +419,70 @@ void fn_8001612C(s32 arg0) {
 
 //..
 
-//fn_80017358 (more pad conversion??)
+typedef struct NpcPad {
+    s32 connected;
+    u16 w4;
+    u16 w6;
+    u16 w8;
+    u8 rest[14];
+} NpcPad;
+
+extern NpcPad lbl_801EB2B8[];
+extern s32 lbl_800BE3D0[];
+
+/* load the three GBA client images from the disc */
+void fn_800172DC(void) {
+    u8* base = (u8*)lbl_801EB2B8 + 0x10000;
+    *(u64*)(base - 22536) = fn_80016D18((char*)lbl_800BE3D0 + 24, (void**)(base - 22556));
+    *(u64*)(base - 22528) = fn_80016D18((char*)lbl_800BE3D0 + 44, (void**)(base - 22552));
+    *(u64*)(base - 22520) = fn_80016D18((char*)lbl_800BE3D0 + 64, (void**)(base - 22548));
+}
+
+/* convert the 9 low status bits to the 16-bit pad button layout */
+u32 fn_80017358(u32 st) {
+    u32 r = 0;
+    u16 b = st;
+    if (st & 1) r |= 0x100;
+    if (b & 2) r |= 0x200;
+    if (b & 4) r |= 0x10;
+    if (b & 8) r |= 0x1000;
+    if (b & 0x10) r |= 2;
+    if (b & 0x20) r |= 1;
+    if (b & 0x40) r |= 8;
+    if (b & 0x80) r |= 4;
+    if (b & 0x100) r |= 0x20;
+    if (b & 0x200) r |= 0x40;
+    return r;
+}
+
 
 //new stuff
 
-extern s32 lbl_801EB2B8;
-extern s32 lbl_801EB2BC;
-extern s32 lbl_801EB2BE;
-extern s32 lbl_801EB2C0;
 
 //fn_80017528 //NPC_Readpads
 
 s32* fn_800179C4(int num) { //NPC_GetPad
-    return &lbl_801EB2B8 + num * 6;
+    return (s32*)&lbl_801EB2B8[num];
 }
 
-u8 fn_800179D8(s32* arg0, int arg1) {
-    u8 bVar1 = (&lbl_801EB2B8)[arg1 * 6] != 0;
-    if (bVar1) {
-        if (bVar1) {
-            *arg0 = 1;
-            *(u16*)(arg0 + 1) = *(u16*)(arg0 + 1) | (&lbl_801EB2BC)[arg1 * 0xc];
-            *(u16*)((int)arg0 + 6) = *(u16*)((int)arg0 + 6) | (&lbl_801EB2BE)[arg1 * 0xc];
-            *(u16*)(arg0 + 2) = *(u16*)(arg0 + 2) | (&lbl_801EB2C0)[arg1 * 0xc];
-        }
-        return bVar1;
+
+/* OR pad idx's button words into out (accumulating several pads); returns 1 if the pad is connected */
+s32 fn_800179D8(NpcPad* out, int idx) {
+    NpcPad* pad = &lbl_801EB2B8[idx];
+    s32 ok;
+    if (pad->connected == 0) {
+        return 0;
     }
-    return 0;
+    if (pad->connected == 0) {
+        ok = 0;
+    }
+    else {
+        out->connected = ok = 1;
+        out->w4 |= pad->w4;
+        out->w6 |= pad->w6;
+        out->w8 |= pad->w8;
+    }
+    return ok;
 }
 
 extern s32 lbl_801F5AC8;
@@ -338,12 +493,12 @@ extern s32 lbl_801EB65C;
 
 extern s32 lbl_801F5A70;
 
-extern s32 lbl_800BE3D0;
+extern s32 lbl_800BE3D0[];
 
 void fn_80017A48(int arg0, int arg1) {
     u32 iVar1;
 
-    *(s32*)(&lbl_800BE3D0 + arg0) = 0;
+    lbl_800BE3D0[arg0] = 0;
     iVar1 = (&lbl_801EB65C)[arg0];
     if (iVar1 != 0) {
         *(int*)(iVar1 + 0x10) = arg1;
@@ -356,49 +511,50 @@ void fn_80017A48(int arg0, int arg1) {
 }
 
 void fn_80017A94() {
-    OSResumeThread(&lbl_801EB318);
+    OSResumeThread((OSThread*)&lbl_801EB318);
     return;
 }
 
 void fn_80017ABC(void) {
-    u8 bVar1;
-    s32 extraout_r4;
-    u32 uVar2;
-    int iVar3;
-    s32* piVar4;
+    u8* base = (u8*)lbl_801EB2B8;
+    u32* pads = (u32*)(base + 932);
+    s32 wait;
+    u32 reset;
+    s32 i;
+    s32 hasSlow;
 
-    lbl_801F5AC8 = 1;
+    *(s32*)(base + 0x10000 - 22512) = 1;
     do {
-        piVar4 = &lbl_801EB65C;
-        uVar2 = 0;
-        bVar1 = 0;
-        iVar3 = 0;
+        pads = (u32*)(base + 932);
+        reset = 0;
+        hasSlow = 0;
+        i = 0;
         do {
-            if (*piVar4 != 0) {
-                if (*(char*)(*piVar4 + 0xc) == 'd') {
-                    bVar1 = 1;
+            if (*pads != 0) {
+                if ((*(u8*)(*pads + 0xc) == 'd') != 0) {
+                    hasSlow = 1;
                 }
-                fn_80016830(); //NPC_UpdateGBAPad();
-                if (*(int*)(*piVar4 + 4) != 0) {
-                    *(s32*)(*piVar4 + 4) = 0;
-                    uVar2 = uVar2 | 0x80000000U >> iVar3;
+                fn_80016830();
+                if (*(s32*)(*pads + 4) != 0) {
+                    *(s32*)(*pads + 4) = 0;
+                    reset |= 0x80000000U >> i;
                 }
             }
-            iVar3 += 1;
-            piVar4 += 1;
-        } while (iVar3 < 4);
-        if ((uVar2 & 0xff) != 0) {
-            PADReset();
+            i++;
+            pads++;
+        } while (i < 4);
+        if ((reset & 0xff) != 0) {
+            PADReset(reset);
         }
-        fn_8003A8A0();
-        if (bVar1) {
-            fn_80049F6C(&lbl_801EB318, 2);
+        rand();
+        if (hasSlow) {
+            OSSetThreadPriority((OSThread*)(base + 96), 2);
             OSYieldThread();
         }
         else {
-            fn_80049F6C(&lbl_801EB318, 0x11);
-            OSSetAlarm(&lbl_801F5A70, extraout_r4, 0, 0x13c680, fn_80017A94);
-            OSSuspendThread(&lbl_801EB318);
+            OSSetThreadPriority((OSThread*)(base + 96), 0x11);
+            OSSetAlarm((OSAlarm*)(base + 0x10000 - 22600), wait, 0, 0x13c680, fn_80017A94);
+            OSSuspendThread((OSThread*)(base + 96));
         }
     } while (1);
 }
@@ -410,7 +566,7 @@ extern s32 lbl_801F5AA0;
 extern s32 lbl_801F5AA4;
 
 void fn_80017BD4(void) {
-    s32* r31 = (s32*)((u8*)&lbl_801EB2B8 + 0x10000);
+    s32* r31 = (s32*)((u8*)lbl_801EB2B8 + 0x10000);
     if (*(s32*)((u8*)r31 - 0x581c) != 0) {
         DoFree(*(s32*)((u8*)r31 - 0x581c));
     }
@@ -441,10 +597,12 @@ void fn_80017C58(int arg0, s32 arg1) {
     return;
 }
 
+/* set a field in each of the three per-slot buffers hanging off the pad block */
 void fn_80017C74(s32 arg0) {
-    *(s32*)(lbl_801EB660 + 0x28e8) = arg0;
-    *(s32*)(lbl_801EB664 + 0x28e8) = arg0;
-    *(s32*)(lbl_801EB668 + 0x28e8) = arg0;
+    s32* base = (s32*)lbl_801EB2B8;
+    *(s32*)(base[0x3A8 / 4] + 0x28e8) = arg0;
+    *(s32*)(base[0x3AC / 4] + 0x28e8) = arg0;
+    *(s32*)(base[0x3B0 / 4] + 0x28e8) = arg0;
     return;
 }
 
@@ -516,7 +674,7 @@ void fn_80017E20(int arg0, s32 arg1) {
 }
 
 void fn_80017E38(int arg0) {
-    if (SIProbe() == 0x40000) {
+    if (SIProbe(arg0) == 0x40000) {
         (&lbl_801EB64C)[arg0] = OSGetTick();
         *(s32*)(&lbl_801EB63C + arg0 * 4) = 1;
     }
@@ -586,14 +744,12 @@ void fn_80017FB0(void) {
 }
 
 s32 fn_80018060(s32 arg0) {
+    s32 ok = 0;
     u32 ptr = ((u32*)&lbl_801EB65C)[arg0];
-    if (ptr == 0) {
-        return 0;
+    if (ptr != 0 && *(s32*)(ptr + 0x28e4) == 1) {
+        ok = 1;
     }
-    if (*(s32*)(ptr + 0x28e4) != 1) {
-        return 0;
-    }
-    return 1;
+    return ok;
 }
 
 //same file as above
@@ -605,7 +761,7 @@ extern s32 lbl_801EB648;
 extern s32 lbl_801F9ACC;
 
 s32 fn_8001835C(s32* arg0);
-u8 fn_800186C0(void);
+s32 fn_800186C0(void);
 
 //todo
 s32 fn_80018094(void) {
@@ -850,38 +1006,28 @@ u16 fn_80018644(void) {
 }
 
 //new file?
-extern s32 lbl_800BE3D0;
+extern s32 lbl_800BE3D0[];
 
-s32 lbl_801F9AD0;
-s32 lbl_801F9AD4;
-s32 lbl_801F9AD8;
-s32 lbl_801F9ADC;
-
+s32 lbl_801F9AD0[4];
 
 void fn_8001866C(int arg0) {
-    *(s32*)(&lbl_801F9AD0 + arg0 * 4) = *(s32*)(&lbl_800BE3D0 + arg0 * 4);
-    return;
+    lbl_801F9AD0[arg0] = lbl_800BE3D0[arg0];
 }
 
 s32 fn_80018694(int arg0) {
-    if (*(s32*)(&lbl_801F9AD0 + arg0) != 0) {
+    if (lbl_801F9AD0[arg0] != 0) {
         return 0;
     }
     return 1;
 }
 
-u8 fn_800186C0(void) {
-    u8 total = 0;
-    if (lbl_801F9AD4 == 0) {
-        ++total;
+s32 fn_800186C0(void) {
+    s32 n = 0;
+    s32 i;
+    for (i = 1; i < 4; i++) {
+        n += (lbl_801F9AD0[i] != 0) ? 0 : 1;
     }
-    if (lbl_801F9AD8 == 0) {
-        ++total;
-    }
-    if (lbl_801F9ADC == 0) {
-        ++total;
-    }
-    return total;
+    return n;
 }
 
 //where does this go
@@ -910,10 +1056,12 @@ int fn_800187A8(s32* arg0) {
 }
 
 int fn_800187D0(s32* arg0) {
-    if (arg0[2] > arg0[3]) {
-        return (arg0[2] - arg0[3]) - 1;
+    s32 a = arg0[2];
+    s32 b = arg0[3];
+    if (b > a) {
+        return (b - a) - 1;
     }
-    return ((arg0[1] + arg0[2]) - arg0[3]) - 1;
+    return ((arg0[1] + b) - a) - 1;
 }
 
 //oh boy...
@@ -1212,20 +1360,20 @@ LAB_80018cbc:
 
 // FILE 11 - lbl_8006B2E0 bss
 
-s32 lbl_801F9AE0;
+u8 lbl_801F9AE0[0x100];
 
 void CreateResetThread(void) {
-    memset(&lbl_801F9AE0, 0, 0x100);
+    memset(lbl_801F9AE0, 0, 0x100);
     return;
 }
 
 void GCHandover_write(s32 arg0, u8 arg1) {
-    (&lbl_801F9AE0)[arg0] = arg1;
+    lbl_801F9AE0[arg0] = arg1;
     return;
 }
 
 u8 GCHandover_read(s32 arg0) {
-    return (&lbl_801F9AE0)[arg0];
+    return lbl_801F9AE0[arg0];
 }
 
 // FILE 12 - lbl_8006B2E8 bss
@@ -1276,18 +1424,19 @@ s32 fn_80018E20(int arg0, s32* arg1) {
     s32 uVar3;
     int* piVar4;
     int iVar5;
+    s8 hello_there;
 
     uVar3 = 0;
     while (1) {
         piVar4 = (int*)(arg0 + *(int*)(arg0 + 0x34) * 0xc);
         iVar2 = *piVar4;
-        if (iVar2 == 0) {
-            if (*(int*)(arg0 + 0x30) == 0) {
-                return uVar3;
-            }
+        if (iVar2 != 0) {
             iVar5 = piVar4[1];
         }
         else {
+            if (*(int*)(arg0 + 0x30) == 0) {
+                return uVar3;
+            }
             iVar5 = piVar4[1];
         }
         iVar1 = fn_800187D0(arg1);

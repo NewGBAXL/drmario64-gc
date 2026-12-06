@@ -17,6 +17,38 @@ extern "C" {
 
 #define save_restore_reg r11
 
+extern f64 lbl_800BD378[3]; /* 0.0, 4294967296.0, 2147483648.0 style constant table */
+
+asm u32 __cvt_fp2unsigned(register f64 d)
+{
+    nofralloc
+    stwu r1, -16(r1)
+    lis r4, lbl_800BD378@h
+    ori r4, r4, lbl_800BD378@l
+    li r3, 0
+    lfd f0, 0(r4)
+    lfd f3, 8(r4)
+    lfd f4, 16(r4)
+    fcmpu cr0, f1, f0
+    fcmpu cr6, f1, f3
+    blt cr0, @exit
+    addi r3, r3, -1
+    bge cr6, @exit
+    fcmpu cr7, f1, f4
+    fmr f2, f1
+    blt cr7, @1
+    fsub f2, f1, f4
+@1:
+    fctiwz f2, f2
+    stfd f2, 8(r1)
+    lwz r3, 12(r1)
+    blt cr7, @exit
+    addis r3, r3, -0x8000
+@exit:
+    addi r1, r1, 16
+    blr
+}
+
 asm void __div2u(void);
 asm void __div2i(void);
 asm void __mod2u(void);

@@ -491,7 +491,7 @@ static void cbForStateCheckID2(u32 intType)
         LastState = &stateReadingFST;
         NumInternalRetry = 0;
         if (bootInfo->FSTMaxLength < BB2.FSTLength) {
-            //OSPanic(@19, 0x287, @20);
+            //OSPanic("dvd.c", 0x287, @20);
         }
         DVDLowRead(bootInfo->FSTLocation, OSRoundUp32B(BB2.FSTLength), BB2.FSTPosition, &cbForStateReadingFST, bootInfo);
         return;
@@ -1163,7 +1163,7 @@ BOOL DVDSetAutoInvalidation(BOOL autoInval)
     return prev;
 }
 
-inline void DVDPause(void)
+/*inline*/ void DVDPause(void)
 {
     BOOL level;
     level = OSDisableInterrupts();
@@ -1174,7 +1174,7 @@ inline void DVDPause(void)
     OSRestoreInterrupts(level);
 }
 
-inline void DVDResume(void)
+/*inline*/ void DVDResume(void)
 {
     BOOL level;
     level = OSDisableInterrupts();

@@ -88,6 +88,8 @@
  *
  */
 
+#define F3DEX_GBI_2
+
 #ifdef    F3DEX_GBI_2
 # ifndef  F3DEX_GBI
 #  define F3DEX_GBI

@@ -65,8 +65,8 @@ def main() -> None:
     parser.add_argument(
         "-v",
         "--version",
-        default="GSAE01",
-        help="Build version directory under build/ (default: GSAE01)",
+        default="GPZJ01",
+        help="Build version directory under build/ (default: GPZJ01)",
     )
     parser.add_argument(
         "--diff",
